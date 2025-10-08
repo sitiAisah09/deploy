@@ -1,0 +1,179 @@
+@extends('layouts.app')
+
+@section('content')
+<style>
+    .card {
+        background: #ffffff;
+        border: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .stat-card {
+        padding: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+    }
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 1.5rem;
+    }
+    .bg-primary-soft {
+        background-color: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+    .bg-success-soft {
+        background-color: rgba(46, 204, 113, 0.1);
+        color: #2ecc71;
+    }
+    .bg-info-soft {
+        background-color: rgba(52, 152, 219, 0.1);
+        color: #3498db;
+    }
+    .stat-info h4 {
+        margin: 0;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .stat-info p {
+        margin: 0;
+        color: #7f8c8d;
+        font-size: 0.875rem;
+    }
+    .welcome-section {
+        background: #2563eb;
+        color: white;
+        padding: 2rem;
+        border-radius: 12px;
+        margin-bottom: 2rem;
+        box-shadow: 0 4px 6px rgba(37, 99, 235, 0.1);
+    }
+    .welcome-section h2 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 600;
+    }
+     .welcome-section p {
+        margin: 0.5rem 0 0;
+        opacity: 0.9;
+    }
+</style>
+
+<div class="container-fluid">
+    <!-- Welcome Section -->
+    <div class="welcome-section">
+        <h2>Selamat Datang, {{ Auth::user()->name }}!</h2>
+        <p>Anda adalah <b>Super Admin</b>. Selamat datang di dashboard aplikasi Mail Management. Pantau semua aktivitas Anda di sini.</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="stat-card">
+                    <div class="stat-icon bg-primary-soft">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4>{{ $totalKaryawan ?? 0 }}</h4>
+                        <p>Total Karyawan</p>
+                        <span style="font-size:0.95rem;color:#2563eb;">{{ $emailKaryawan ?? 0 }} sudah menggunakan email</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+         <div class="col-md-4">
+            <div class="card">
+                <div class="stat-card">
+                    <div class="stat-icon bg-success-soft">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div class="stat-info">
+                        <h4>{{ $totalDepartemen ?? 0 }}</h4>
+                        <p>Total Departemen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="stat-card">
+                    <div class="stat-icon bg-info-soft">
+                        <i class="bi bi-person-badge-fill"></i>
+                    </div>
+                     <div class="stat-info">
+                        <h4>{{ $totalSuperAdmin ?? 0 }}</h4>
+                        <p>Total Super Admin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grafik Statistik Karyawan -->
+    <div class="card p-4">
+        <canvas id="chartKaryawan"></canvas>
+    </div>
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = @json($labels ?? []);
+    const data2020 = @json($data2020 ?? []);
+    const data2021 = @json($data2021 ?? []);
+    const data2022 = @json($data2022 ?? []);
+
+    const ctx = document.getElementById('chartKaryawan').getContext('2d');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: '2020',
+                    data: data2020,
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                    fill: false,
+                    tension: 0.4
+                },
+                {
+                    label: '2021',
+                    data: data2021,
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    fill: false,
+                    tension: 0.4
+                },
+                {
+                    label: '2022',
+                    data: data2022,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    fill: false,
+                    tension: 0.4
+                }
+            ]
+                },
+        options: {
+            scales: {
+                x: { title: { display: true, text: 'Aplikasi' } },
+                y: { title: { display: true, text: 'Jumlah' } }
+            }
+        }
+    });
+</script>
+@endsection
